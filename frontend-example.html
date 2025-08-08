@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FSM API Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background-color: #e9ecef;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: white;
+            border-bottom: 2px solid #007bff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        .status-online {
+            background-color: #28a745;
+        }
+        .status-offline {
+            background-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 FSM API Demo</h1>
+    
+    <div class="container">
+        <h2>System Status</h2>
+        <div id="status">
+            <span class="status-indicator status-offline" id="status-indicator"></span>
+            <span id="status-text">Checking server status...</span>
+        </div>
+        <button onclick="checkHealth()">Refresh Status</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('auth')">Authentication</button>
+        <button class="tab" onclick="showTab('users')">User Management</button>
+        <button class="tab" onclick="showTab('products')">Product Management</button>
+        <button class="tab" onclick="showTab('monitoring')">State Monitoring</button>
+    </div>
+
+    <!-- Authentication Tab -->
+    <div id="auth" class="tab-content active">
+        <div class="container">
+            <h2>🔐 Authentication</h2>
+            
+            <h3>Sign Up</h3>
+            <div class="form-group">
+                <label for="signup-username">Username:</label>
+                <input type="text" id="signup-username" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label for="signup-email">Email:</label>
+                <input type="email" id="signup-email" placeholder="Enter email">
+            </div>
+            <div class="form-group">
+                <label for="signup-password">Password:</label>
+                <input type="password" id="signup-password" placeholder="Enter password">
+            </div>
+            <button onclick="signup()">Sign Up</button>
+            <div id="signup-result" class="result"></div>
+
+            <h3>Login</h3>
+            <div class="form-group">
+                <label for="login-email">Email:</label>
+                <input type="email" id="login-email" placeholder="Enter email">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Password:</label>
+                <input type="password" id="login-password" placeholder="Enter password">
+            </div>
+            <button onclick="login()">Login</button>
+            <button onclick="logout()">Logout</button>
+            <div id="login-result" class="result"></div>
+        </div>
+    </div>
+
+    <!-- User Management Tab -->
+    <div id="users" class="tab-content">
+        <div class="container">
+            <h2>👥 User Management</h2>
+            
+            <button onclick="getUsers()">Get All Users</button>
+            <button onclick="getUser()">Get User by ID</button>
+            <div class="form-group">
+                <label for="user-id">User ID:</label>
+                <input type="text" id="user-id" placeholder="Enter user ID">
+            </div>
+            <div id="users-result" class="result"></div>
+        </div>
+    </div>
+
+    <!-- Product Management Tab -->
+    <div id="products" class="tab-content">
+        <div class="container">
+            <h2>📦 Product Management</h2>
+            
+            <button onclick="getProducts()">Get All Products</button>
+            <button onclick="getProduct()">Get Product by ID</button>
+            
+            <h3>Create Product</h3>
+            <div class="form-group">
+                <label for="product-name">Name:</label>
+                <input type="text" id="product-name" placeholder="Product name">
+            </div>
+            <div class="form-group">
+                <label for="product-description">Description:</label>
+                <textarea id="product-description" placeholder="Product description"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="product-price">Price:</label>
+                <input type="number" id="product-price" placeholder="29.99" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="product-category">Category:</label>
+                <input type="text" id="product-category" placeholder="electronics">
+            </div>
+            <button onclick="createProduct()">Create Product</button>
+            <div id="products-result" class="result"></div>
+        </div>
+    </div>
+
+    <!-- State Monitoring Tab -->
+    <div id="monitoring" class="tab-content">
+        <div class="container">
+            <h2>📊 State Monitoring</h2>
+            
+            <button onclick="getAuthState()">Get Auth State</button>
+            <button onclick="getUserState()">Get User State</button>
+            <button onclick="getProductState()">Get Product State</button>
+            <button onclick="getAllStates()">Get All States</button>
+            <div id="monitoring-result" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001';
+        let authToken = localStorage.getItem('authToken');
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Health check
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                const statusIndicator = document.getElementById('status-indicator');
+                const statusText = document.getElementById('status-text');
+                
+                if (response.ok) {
+                    statusIndicator.className = 'status-indicator status-online';
+                    statusText.textContent = `Server Online - FSM Status: Auth(${data.fsm.auth}), User(${data.fsm.user}), Product(${data.fsm.product})`;
+                } else {
+                    statusIndicator.className = 'status-indicator status-offline';
+                    statusText.textContent = 'Server Offline';
+                }
+            } catch (error) {
+                const statusIndicator = document.getElementById('status-indicator');
+                const statusText = document.getElementById('status-text');
+                statusIndicator.className = 'status-indicator status-offline';
+                statusText.textContent = 'Server Offline - Connection Error';
+            }
+        }
+
+        // Authentication functions
+        async function signup() {
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/signup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('signup-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Signup successful!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Signup failed: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('signup-result').className = 'result error';
+                document.getElementById('signup-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('login-result');
+                
+                if (response.ok) {
+                    authToken = result.token;
+                    localStorage.setItem('authToken', authToken);
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Login successful!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Login failed: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('login-result').className = 'result error';
+                document.getElementById('login-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function logout() {
+            if (!authToken) {
+                document.getElementById('login-result').className = 'result error';
+                document.getElementById('login-result').textContent = '❌ No token to logout';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/logout`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('login-result');
+                
+                if (response.ok) {
+                    authToken = null;
+                    localStorage.removeItem('authToken');
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Logout successful!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Logout failed: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('login-result').className = 'result error';
+                document.getElementById('login-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        // User management functions
+        async function getUsers() {
+            if (!authToken) {
+                document.getElementById('users-result').className = 'result error';
+                document.getElementById('users-result').textContent = '❌ Authentication required';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/fsm/users`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('users-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Users loaded!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to load users: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('users-result').className = 'result error';
+                document.getElementById('users-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function getUser() {
+            const userId = document.getElementById('user-id').value;
+            if (!userId) {
+                document.getElementById('users-result').className = 'result error';
+                document.getElementById('users-result').textContent = '❌ Please enter a user ID';
+                return;
+            }
+            
+            if (!authToken) {
+                document.getElementById('users-result').className = 'result error';
+                document.getElementById('users-result').textContent = '❌ Authentication required';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/fsm/users/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('users-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ User loaded!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to load user: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('users-result').className = 'result error';
+                document.getElementById('users-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        // Product management functions
+        async function getProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/fsm/products`);
+                const result = await response.json();
+                const resultDiv = document.getElementById('products-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Products loaded!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to load products: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('products-result').className = 'result error';
+                document.getElementById('products-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function getProduct() {
+            const productId = document.getElementById('user-id').value; // Reusing the same input
+            if (!productId) {
+                document.getElementById('products-result').className = 'result error';
+                document.getElementById('products-result').textContent = '❌ Please enter a product ID';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/fsm/products/${productId}`);
+                const result = await response.json();
+                const resultDiv = document.getElementById('products-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Product loaded!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to load product: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('products-result').className = 'result error';
+                document.getElementById('products-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function createProduct() {
+            const name = document.getElementById('product-name').value;
+            const description = document.getElementById('product-description').value;
+            const price = document.getElementById('product-price').value;
+            const category = document.getElementById('product-category').value;
+            
+            if (!authToken) {
+                document.getElementById('products-result').className = 'result error';
+                document.getElementById('products-result').textContent = '❌ Authentication required';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/fsm/products`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ name, description, price: parseFloat(price), category })
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('products-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Product created!\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to create product: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('products-result').className = 'result error';
+                document.getElementById('products-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        // State monitoring functions
+        async function getAuthState() {
+            try {
+                const response = await fetch(`${API_BASE}/fsm/state/auth`);
+                const result = await response.json();
+                const resultDiv = document.getElementById('monitoring-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `🔐 Auth State:\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to get auth state: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('monitoring-result').className = 'result error';
+                document.getElementById('monitoring-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function getUserState() {
+            try {
+                const response = await fetch(`${API_BASE}/fsm/state/user`);
+                const result = await response.json();
+                const resultDiv = document.getElementById('monitoring-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `👥 User State:\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to get user state: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('monitoring-result').className = 'result error';
+                document.getElementById('monitoring-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function getProductState() {
+            try {
+                const response = await fetch(`${API_BASE}/fsm/state/product`);
+                const result = await response.json();
+                const resultDiv = document.getElementById('monitoring-result');
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `📦 Product State:\n${JSON.stringify(result, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Failed to get product state: ${result.error}`;
+                }
+            } catch (error) {
+                document.getElementById('monitoring-result').className = 'result error';
+                document.getElementById('monitoring-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        async function getAllStates() {
+            try {
+                const [authResponse, userResponse, productResponse] = await Promise.all([
+                    fetch(`${API_BASE}/fsm/state/auth`),
+                    fetch(`${API_BASE}/fsm/state/user`),
+                    fetch(`${API_BASE}/fsm/state/product`)
+                ]);
+                
+                const authState = await authResponse.json();
+                const userState = await userResponse.json();
+                const productState = await productResponse.json();
+                
+                const resultDiv = document.getElementById('monitoring-result');
+                resultDiv.className = 'result success';
+                resultDiv.textContent = `📊 All FSM States:\n\n🔐 Auth: ${JSON.stringify(authState, null, 2)}\n\n👥 User: ${JSON.stringify(userState, null, 2)}\n\n📦 Product: ${JSON.stringify(productState, null, 2)}`;
+            } catch (error) {
+                document.getElementById('monitoring-result').className = 'result error';
+                document.getElementById('monitoring-result').textContent = `❌ Error: ${error.message}`;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkHealth();
+        });
+    </script>
+</body>
+</html> 
